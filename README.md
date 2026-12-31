@@ -6,6 +6,12 @@
   <strong>Bobina</strong> (<em>reel</em> in Spanish, Italian, and Portuguese) is a clean, lightweight web and CLI downloader powered by <code>yt-dlp</code>, <code>ffmpeg</code>, and <code>deno</code>.
 </p>
 
+<p align="center">
+  <a href="https://github.com/akifomar/bobina/actions/workflows/ci.yml"><img src="https://github.com/akifomar/bobina/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
+</p>
+
 ---
 
 ## Features

@@ -13,6 +13,8 @@ from bobina import (
 )
 
 DOWNLOADS_DIR = os.path.expanduser("~/Downloads")
+BROWSER_WARN_BYTES = 100 * 1024 * 1024  # 100 MB
+BROWSER_MAX_BYTES = 200 * 1024 * 1024  # 200 MB
 
 st.set_page_config(
     page_title="Bobina — Video & Audio Downloader",
@@ -82,17 +84,24 @@ if st.button("Download", type="primary", use_container_width=True):
             try:
                 with st.spinner("Downloading... this may take a minute."):
                     res = download_media(cleaned_url, tmpdir, quality=quality)
-                    with open(res.filepath, "rb") as fh:
-                        data = fh.read()
-                st.session_state["last_media"] = {
-                    "mode": "browser",
-                    "title": res.title,
-                    "file_name": os.path.basename(res.filepath),
-                    "bytes": data,
-                    "size": res.size_bytes,
-                    "ext": res.extension,
-                    "mime_type": res.mime_type,
-                }
+                    if res.size_bytes > BROWSER_MAX_BYTES:
+                        st.warning(
+                            f"**{res.title}** is {format_size(res.size_bytes)}, which exceeds the "
+                            f"{format_size(BROWSER_MAX_BYTES)} safe browser-buffer limit. "
+                            "Switch Save destination to **Save directly to ~/Downloads** and retry."
+                        )
+                    else:
+                        with open(res.filepath, "rb") as fh:
+                            data = fh.read()
+                        st.session_state["last_media"] = {
+                            "mode": "browser",
+                            "title": res.title,
+                            "file_name": os.path.basename(res.filepath),
+                            "bytes": data,
+                            "size": res.size_bytes,
+                            "ext": res.extension,
+                            "mime_type": res.mime_type,
+                        }
             except Exception as exc:
                 st.error(f"Something went wrong: {exc}")
             finally:
@@ -108,6 +117,11 @@ if last_media:
         st.code(last_media["filepath"], language=None)
     else:
         st.success(f"**{last_media['title']}** is ready ({ext_label}, {size_label})")
+        if last_media["size"] > BROWSER_WARN_BYTES:
+            st.info(
+                "Large file buffered in memory. For future long videos, use "
+                "**Save directly to ~/Downloads**."
+            )
         st.download_button(
             label=f"📥 Save {ext_label} to your computer",
             data=last_media["bytes"],
@@ -115,3 +129,6 @@ if last_media:
             mime=last_media["mime_type"],
             use_container_width=True,
         )
+        if st.button("Clear buffered download", use_container_width=True):
+            st.session_state.pop("last_media", None)
+            st.rerun()

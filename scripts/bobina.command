@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -uo pipefail
 
 DIR="$HOME/.bobina"
 if [ ! -x "$DIR/yt-dlp" ] && [ -x "$HOME/.church-downloader/yt-dlp" ]; then
@@ -22,6 +22,16 @@ echo "             Bobina CLI"
 echo "========================================="
 echo ""
 read -r -p "Paste video URL: " URL
+URL="${URL#"${URL%%[![:space:]]*}"}"
+URL="${URL%"${URL##*[![:space:]]}"}"
+
+if [[ ! "$URL" =~ ^https?://.+ ]]; then
+    echo ""
+    echo "Please enter a valid http:// or https:// URL."
+    read -r -p "Press Enter to close..."
+    exit 1
+fi
+
 echo ""
 echo "Downloading to ~/Downloads..."
 echo ""
@@ -37,8 +47,16 @@ if [ -x "$FFMPEG" ]; then
     ARGS+=(--ffmpeg-location "$FFMPEG")
 fi
 
-"$YT_DLP" "${ARGS[@]}" "$URL"
-
 echo ""
-echo "Done! Check your ~/Downloads folder."
+if "$YT_DLP" "${ARGS[@]}" -- "$URL"; then
+    echo ""
+    echo "Done! Check your ~/Downloads folder."
+    EXIT_CODE=0
+else
+    EXIT_CODE=$?
+    echo ""
+    echo "Download failed (exit code $EXIT_CODE). See error above."
+fi
+
 read -r -p "Press Enter to close..."
+exit "$EXIT_CODE"
