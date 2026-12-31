@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+  <!-- Subtle decorative circles -->
+  <circle cx="1050" cy="60" r="140" fill="#2dd4bf" opacity="0.08"/>
+  <circle cx="140" cy="280" r="110" fill="#38bdf8" opacity="0.08"/>
+  <!-- Minimalist reel icon -->
+  <g transform="translate(110, 96)">
+    <circle cx="64" cy="64" r="56" fill="none" stroke="url(#accent)" stroke-width="6"/>
+    <circle cx="64" cy="64" r="14" fill="#2dd4bf"/>
+    <circle cx="64" cy="28" r="10" fill="#e2e8f0" opacity="0.9"/>
+    <circle cx="64" cy="100" r="10" fill="#e2e8f0" opacity="0.9"/>
+    <circle cx="28" cy="64" r="10" fill="#e2e8f0" opacity="0.9"/>
+    <circle cx="100" cy="64" r="10" fill="#e2e8f0" opacity="0.9"/>
+  </g>
+  <!-- Brand typography -->
+  <text x="280" y="162" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="84" font-weight="800" fill="#f8fafc" letter-spacing="-2">Bobina</text>
+  <text x="284" y="214" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="400" fill="#cbd5e1">Fast, clean video &amp; audio downloader</text>
+  <rect x="284" y="236" width="120" height="5" rx="2.5" fill="url(#accent)"/>
+  <text x="422" y="245" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#94a3b8">reel (es · it · pt)</text>
+</svg>
