@@ -158,23 +158,46 @@ def build_yt_dlp_command(
     if ffmpeg_path:
         cmd.extend(["--ffmpeg-location", ffmpeg_path])
 
-    cmd.append(url.strip())
+    cmd.extend(["--", url.strip()])
     return cmd
 
 
-def _resolve_output_file(stdout: str, output_dir: str) -> str:
+_IGNORED_SUFFIXES = (".part", ".ytdl", ".temp", ".tmp")
+
+
+def _list_media_files(output_dir: str) -> set[str]:
+    """Return existing complete-looking filenames in *output_dir*."""
+    if not os.path.isdir(output_dir):
+        return set()
+    return {
+        f
+        for f in os.listdir(output_dir)
+        if not f.endswith(_IGNORED_SUFFIXES)
+        and os.path.isfile(os.path.join(output_dir, f))
+    }
+
+
+def _resolve_output_file(
+    stdout: str,
+    output_dir: str,
+    existing_files: Optional[set[str]] = None,
+) -> str:
+    """Resolve the downloaded file path from yt-dlp output or newly created files."""
     lines = [ln.strip() for ln in stdout.splitlines() if ln.strip()]
     if lines and os.path.isfile(lines[-1]):
         return lines[-1]
 
-    files = [
-        f
-        for f in os.listdir(output_dir)
-        if not f.endswith(".part") and os.path.isfile(os.path.join(output_dir, f))
-    ]
+    candidates = _list_media_files(output_dir)
+    if existing_files is not None:
+        candidates -= existing_files
+
+    files = sorted(
+        candidates,
+        key=lambda f: os.path.getmtime(os.path.join(output_dir, f)),
+        reverse=True,
+    )
     if not files:
         raise RuntimeError("Download finished, but no output file was found.")
-    files.sort(key=lambda f: os.path.getmtime(os.path.join(output_dir, f)), reverse=True)
     return os.path.join(output_dir, files[0])
 
 
@@ -193,12 +216,16 @@ def download_media(
     url: str,
     output_dir: str,
     quality: str = "Best Available",
+    timeout: Optional[int] = None,
 ) -> DownloadResult:
     """Download video or audio from *url* into *output_dir*."""
     if not is_valid_url(url):
         raise ValueError("Please enter a valid http(s) URL.")
+    if quality not in QUALITY_PRESETS:
+        raise ValueError(f"Unsupported quality preset: {quality}")
 
     os.makedirs(output_dir, exist_ok=True)
+    existing_files = _list_media_files(output_dir)
 
     yt_dlp_path = find_binary("yt-dlp")
     ffmpeg_path = find_binary("ffmpeg")
@@ -216,12 +243,15 @@ def download_media(
             env=get_tool_env(),
             capture_output=True,
             text=True,
+            timeout=timeout,
         )
         if result.returncode != 0:
             err = (result.stderr or result.stdout or "Unknown yt-dlp error").strip()
             raise RuntimeError(err)
 
-        filepath = _resolve_output_file(result.stdout, output_dir)
+        filepath = _resolve_output_file(
+            result.stdout, output_dir, existing_files=existing_files
+        )
     else:
         import yt_dlp
 
@@ -249,7 +279,7 @@ def download_media(
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             ydl.extract_info(url.strip(), download=True)
 
-        filepath = _resolve_output_file("", output_dir)
+        filepath = _resolve_output_file("", output_dir, existing_files=existing_files)
 
     filename = os.path.basename(filepath)
     title, ext = os.path.splitext(filename)
