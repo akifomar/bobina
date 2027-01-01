@@ -40,10 +40,18 @@ Then start the web app:
 
 Open **http://localhost:8501** in your browser.
 
+Or use the macOS terminal launcher directly (saves to `~/Downloads`):
+
+```bash
+./scripts/bobina.command
+```
+
 ## Project Structure
 
 ```text
 bobina/
+├── .github/workflows/
+│   └── ci.yml                # Unit test workflow (Python 3.10–3.12)
 ├── app.py                    # Streamlit web UI
 ├── bobina/
 │   ├── __init__.py           # Package exports & version
@@ -56,6 +64,7 @@ bobina/
 ├── tests/
 │   └── test_downloader.py    # Unit tests
 ├── requirements.txt
+├── .gitignore
 ├── LICENSE
 └── README.md
 ```
